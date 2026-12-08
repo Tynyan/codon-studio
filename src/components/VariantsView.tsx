@@ -73,6 +73,7 @@ export function VariantsView({
   const previewAlt = draft
     ? `${previewRef.slice(0, (safePosition - 1) % 3)}${draft.alt}${previewRef.slice(((safePosition - 1) % 3) + 1)}`
     : "—";
+  const previewEdit = customEdit ?? (!draft ? selectedVariant?.edit : undefined);
 
   const chooseVariant = (variant: GeneVariant) => {
     onDraftChange(null);
@@ -349,16 +350,16 @@ export function VariantsView({
 
               <div className="custom-preview">
                 <span>
-                  {customEdit?.type === "deletion"
-                    ? gene.sequence.slice(customEdit.position - 1, customEdit.position - 1 + customEdit.length)
+                  {previewEdit?.type === "deletion"
+                    ? gene.sequence.slice(previewEdit.position - 1, previewEdit.position - 1 + previewEdit.length)
                     : previewRef}
                 </span>
                 <MoveRight size={14} />
                 <strong>
-                  {customEdit?.type === "deletion"
+                  {previewEdit?.type === "deletion"
                     ? "—"
-                    : customEdit?.type === "insertion"
-                      ? customEdit.inserted
+                    : previewEdit?.type === "insertion"
+                      ? previewEdit.inserted
                       : previewAlt}
                 </strong>
               </div>
@@ -408,7 +409,7 @@ export function VariantsView({
                 </div>
               )}
 
-              {selectedVariant?.id === "F508del" && !draft && !customEdit && <p className="preview-note">标准编辑为 c.1521_1523delCTT，跨越 Ile507 与 Phe508 两个密码子。Ile507 的 ATC 变为 ATT（仍为 Ile），Phe508 缺失；因此下方起始密码子的同义变化与 p.Phe508del 同时成立。</p>}
+              {selectedVariant?.id === "F508del" && !draft && !customEdit && <p className="preview-note">标准编辑为 c.1521_1523delCTT，跨越 Ile507 与 Phe508 两个密码子。Ile507 的 ATC 变为 ATT（仍为 Ile），Phe508 缺失；因此下方 Ile507 密码子的同义变化与 p.Phe508del 同时成立。</p>}
 
               <div className="allele-stage">
                 <div className="allele-card allele-card--ref">
@@ -423,30 +424,23 @@ export function VariantsView({
                 </div>
                 <div className="allele-arrow"><ArrowUpRight size={20} /></div>
                 <div className="allele-card allele-card--alt">
-                  <span className="allele-kicker">VARIANT</span>
-                  <div className={cx("allele-codon", analysisResult.editType !== "substitution" && "allele-codon--indel")}>
-                    {analysisResult.editType === "deletion" ? (
-                      <span>—</span>
-                    ) : analysisResult.editType === "insertion" ? (
-                      <span>+{analysisResult.inserted}</span>
-                    ) : (
+                  <span className="allele-kicker">{analysisResult.editType === "substitution" ? "VARIANT" : "编辑后同一读框位置"}</span>
+                  <div className="allele-codon">
+                    {analysisResult.altCodon.length === 0 ? <span>—</span> :
                       analysisResult.altCodon.split("").map((base, index) => (
                         <span
                           key={index}
-                          className={cx(index === (analysisResult.position - 1) % 3 && "is-changed")}
+                          className={cx(base !== analysisResult.refCodon[index] && "is-changed")}
                           style={{ color: BASE_META[base as keyof typeof BASE_META]?.color }}
                         >
                           {base}
                         </span>
-                      ))
-                    )}
+                      ))}
                   </div>
                   <div className="allele-aa">
-                    {analysisResult.editType === "deletion"
-                      ? "residue removed"
-                      : analysisResult.editType === "insertion"
-                        ? `${analysisResult.inserted?.length ?? 0} bp inserted`
-                        : analysisResult.altAa === "*"
+                    {analysisResult.altCodon.length < 3
+                      ? "未形成完整密码子"
+                      : analysisResult.altAa === "*"
                           ? "Stop"
                           : `${AMINO_ACIDS[analysisResult.altAa].three} · ${AMINO_ACIDS[analysisResult.altAa].nameZh}`}
                   </div>

@@ -1,7 +1,8 @@
 {
   "source": "NCBI RefSeq / GenBank via E-utilities",
   "url": "https://www.ncbi.nlm.nih.gov/",
-  "fetched": "2026-10-28",
+  "legacySnapshotDate": "2026-10-28",
+  "legacySnapshotDateStatus": "Unverified historical label; actual independent retrieval times and exact matches are recorded in docs/provenance/verification.json.",
   "sequences": {
     "HBB": {
       "accession": "NM_000518.5",

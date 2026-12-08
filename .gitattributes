@@ -1,7 +1,3 @@
-* text=auto eol=lf
-
-*.png binary
-*.jpg binary
-*.webp binary
-*.woff binary
-*.woff2 binary
+# Keep official response bytes intact so recorded SHA-256 values survive checkout.
+docs/provenance/*.fasta -text whitespace=-blank-at-eof,-blank-at-eol
+docs/provenance/*.html -text whitespace=-blank-at-eof,-blank-at-eol

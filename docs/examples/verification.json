@@ -1,0 +1,63 @@
+{
+  "generatedAtUTC": "2026-12-08T15:29:20.273Z",
+  "authorOfObservations": null,
+  "purpose": "Automated demonstration, not student participation or teaching-effect evidence.",
+  "checks": [
+    {
+      "gene": "HBB",
+      "referenceLength": 147,
+      "referenceSha256": "838ee6276e734b829a5ca342989eb04464173f44da33ca3a5eb3267ad66a495e",
+      "roundTripPassed": true,
+      "results": [
+        {
+          "edit": "c.9T>C",
+          "proteinLength": 147,
+          "firstStopCodon": 148,
+          "deltaLength": 0,
+          "deltaGravy": 0,
+          "firstChangedResidue": null
+        },
+        {
+          "edit": "c.20A>T",
+          "proteinLength": 147,
+          "firstStopCodon": 148,
+          "deltaLength": 0,
+          "deltaGravy": 0.05238095238095242,
+          "firstChangedResidue": 7
+        },
+        {
+          "edit": "c.22G>T",
+          "proteinLength": 7,
+          "firstStopCodon": 8,
+          "deltaLength": -140,
+          "deltaGravy": 0.11496598639455766,
+          "firstChangedResidue": 8
+        }
+      ]
+    },
+    {
+      "gene": "CFTR",
+      "referenceLength": 1480,
+      "referenceSha256": "7859968354f68344161c392062dbd631847c807ce25aa049944118696dbcbbd2",
+      "roundTripPassed": true,
+      "results": [
+        {
+          "edit": "c.1521_1523del",
+          "proteinLength": 1479,
+          "firstStopCodon": 1480,
+          "deltaLength": -1,
+          "deltaGravy": -0.0018771814410759903,
+          "firstChangedResidue": 508
+        },
+        {
+          "edit": "c.1522del",
+          "proteinLength": 525,
+          "firstStopCodon": 526,
+          "deltaLength": -955,
+          "deltaGravy": 0.10492277992277999,
+          "firstChangedResidue": 508
+        }
+      ]
+    }
+  ]
+}

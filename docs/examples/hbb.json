@@ -1,0 +1,234 @@
+{
+  "format": "codon-studio-experiment",
+  "reportVersion": 1,
+  "software": {
+    "name": "Codon Studio",
+    "version": "1.2.0"
+  },
+  "exportedAt": "2026-12-08T15:29:20.202Z",
+  "referenceSha256": "838ee6276e734b829a5ca342989eb04464173f44da33ca3a5eb3267ad66a495e",
+  "experiment": {
+    "schemaVersion": 1,
+    "id": "95c7d8f0-9dd7-436d-a433-ea24f6d58364",
+    "name": "HBB 自动复算示例（非学生实验记录）",
+    "question": "同样只替换一个碱基，为什么有的蛋白不变，有的只变一个残基，有的却显著缩短？",
+    "notes": "本文件由项目脚本自动生成，用于核对操作流程与程序结果。未填写学生个人观察，也未开展使用者或教学效果评价。",
+    "reference": {
+      "id": "HBB",
+      "symbol": "HBB",
+      "displayName": "β-globin",
+      "organism": "Homo sapiens",
+      "accession": "NM_000518.5",
+      "proteinAccession": "NP_000509.1",
+      "region": "CDS 51..494",
+      "sourceUrl": "https://www.ncbi.nlm.nih.gov/nuccore/NM_000518.5",
+      "sequence": "ATGGTGCATCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGGCAAGGTGAACGTGGATGAAGTTGGTGGTGAGGCCCTGGGCAGGCTGCTGGTGGTCTACCCTTGGACCCAGAGGTTCTTTGAGTCCTTTGGGGATCTGTCCACTCCTGATGCTGTTATGGGCAACCCTAAGGTGAAGGCTCATGGCAAGAAAGTGCTCGGTGCCTTTAGTGATGGCCTGGCTCACCTGGACAACCTCAAGGGCACCTTTGCCACACTGAGTGAGCTGCACTGTGACAAGCTGCACGTGGATCCTGAGAACTTCAGGCTCCTGGGCAACGTGCTGGTCTGTGTGCTGGCCCATCACTTTGGCAAAGAATTCACCCCACCAGTGCAGGCTGCCTATCAGAAAGTGGTGGCTGGTGTGGCTAATGCCCTGGCCCACAAGTATCACTAA"
+    },
+    "cases": [
+      {
+        "id": "4a9196bf-842a-4aeb-8712-65fbdaac4d53",
+        "name": "同义替换",
+        "edit": {
+          "type": "substitution",
+          "position": 9,
+          "alt": "C"
+        }
+      },
+      {
+        "id": "3e6ab273-05cb-4096-98a0-18e238f65150",
+        "name": "HbS · 错义",
+        "edit": {
+          "type": "substitution",
+          "position": 20,
+          "alt": "T"
+        }
+      },
+      {
+        "id": "d708326e-fe78-4aaa-b334-7fe2cb593202",
+        "name": "提前终止",
+        "edit": {
+          "type": "substitution",
+          "position": 22,
+          "alt": "T"
+        }
+      }
+    ],
+    "templateId": "hbb",
+    "createdAt": "2026-12-08T15:29:20.199Z",
+    "updatedAt": "2026-12-08T15:29:20.199Z"
+  },
+  "parameters": {
+    "geneticCode": 1,
+    "frame": "+1",
+    "stop": "first in-frame stop",
+    "cases": "independent edits of one fixed reference",
+    "pH": 7.4,
+    "mass": "unmodified linear peptide; free amino-acid masses minus peptide-bond water",
+    "difference": "common prefix and suffix; no HGVS normalization or multiple alignment"
+  },
+  "comparison": {
+    "referenceProtein": "MVHLTPEEKSAVTALWGKVNVDEVGGEALGRLLVVYPWTQRFFESFGDLSTPDAVMGNPKVKAHGKKVLGAFSDGLAHLDNLKGTFATLSELHCDKLHVDPENFRLLGNVLVCVLAHHFGKEFTPPVQAAYQKVVAGVANALAHKYH",
+    "referenceStats": {
+      "length": 147,
+      "mass": 15998.339999999998,
+      "pI": 6.867458250012314,
+      "gravy": 0.013605442176870711,
+      "charge": -0.9534391379742898,
+      "aromaticity": 8.843537414965986,
+      "aliphaticIndex": 93.46938775510203
+    },
+    "referenceStopCodon": 148,
+    "results": [
+      {
+        "id": "4a9196bf-842a-4aeb-8712-65fbdaac4d53",
+        "name": "同义替换",
+        "edit": {
+          "type": "substitution",
+          "position": 9,
+          "alt": "C"
+        },
+        "label": "c.9T>C",
+        "kind": "synonymous",
+        "classification": "同义突变",
+        "protein": "MVHLTPEEKSAVTALWGKVNVDEVGGEALGRLLVVYPWTQRFFESFGDLSTPDAVMGNPKVKAHGKKVLGAFSDGLAHLDNLKGTFATLSELHCDKLHVDPENFRLLGNVLVCVLAHHFGKEFTPPVQAAYQKVVAGVANALAHKYH",
+        "stats": {
+          "length": 147,
+          "mass": 15998.339999999998,
+          "pI": 6.867458250012314,
+          "gravy": 0.013605442176870711,
+          "charge": -0.9534391379742898,
+          "aromaticity": 8.843537414965986,
+          "aliphaticIndex": 93.46938775510203
+        },
+        "firstStopCodon": 148,
+        "difference": {
+          "identical": true,
+          "firstChanged": null,
+          "prefixLength": 147,
+          "suffixLength": 0,
+          "refChanged": "",
+          "altChanged": "",
+          "leftContext": "NALAHKYH",
+          "rightContext": ""
+        },
+        "context": {
+          "start": 1,
+          "end": 21,
+          "left": "ATGGTGCA",
+          "right": "CTGACTCCTGAG",
+          "removed": "T",
+          "inserted": "C"
+        },
+        "delta": {
+          "length": 0,
+          "mass": 0,
+          "gravy": 0,
+          "pI": 0,
+          "charge": 0
+        }
+      },
+      {
+        "id": "3e6ab273-05cb-4096-98a0-18e238f65150",
+        "name": "HbS · 错义",
+        "edit": {
+          "type": "substitution",
+          "position": 20,
+          "alt": "T"
+        },
+        "label": "c.20A>T",
+        "kind": "missense",
+        "classification": "错义突变",
+        "protein": "MVHLTPVEKSAVTALWGKVNVDEVGGEALGRLLVVYPWTQRFFESFGDLSTPDAVMGNPKVKAHGKKVLGAFSDGLAHLDNLKGTFATLSELHCDKLHVDPENFRLLGNVLVCVLAHHFGKEFTPPVQAAYQKVVAGVANALAHKYH",
+        "stats": {
+          "length": 147,
+          "mass": 15968.359999999999,
+          "pI": 7.433312723275664,
+          "gravy": 0.06598639455782312,
+          "charge": 0.04585341707399772,
+          "aromaticity": 8.843537414965986,
+          "aliphaticIndex": 95.44217687074831
+        },
+        "firstStopCodon": 148,
+        "difference": {
+          "identical": false,
+          "firstChanged": 7,
+          "prefixLength": 6,
+          "suffixLength": 140,
+          "refChanged": "E",
+          "altChanged": "V",
+          "leftContext": "MVHLTP",
+          "rightContext": "EKSAVTAL"
+        },
+        "context": {
+          "start": 8,
+          "end": 32,
+          "left": "ATCTGACTCCTG",
+          "right": "GGAGAAGTCTGC",
+          "removed": "A",
+          "inserted": "T"
+        },
+        "delta": {
+          "length": 0,
+          "mass": -29.979999999999563,
+          "gravy": 0.05238095238095242,
+          "pI": 0.5658544732633501,
+          "charge": 0.9992925550482875
+        }
+      },
+      {
+        "id": "d708326e-fe78-4aaa-b334-7fe2cb593202",
+        "name": "提前终止",
+        "edit": {
+          "type": "substitution",
+          "position": 22,
+          "alt": "T"
+        },
+        "label": "c.22G>T",
+        "kind": "nonsense",
+        "classification": "无义突变",
+        "protein": "MVHLTPE",
+        "stats": {
+          "length": 7,
+          "mass": 825.9799999999999,
+          "pI": 5.1283422592647785,
+          "gravy": 0.12857142857142836,
+          "charge": -0.9660997869739718,
+          "aromaticity": 0,
+          "aliphaticIndex": 97.14285714285714
+        },
+        "firstStopCodon": 8,
+        "difference": {
+          "identical": false,
+          "firstChanged": 8,
+          "prefixLength": 7,
+          "suffixLength": 0,
+          "refChanged": "EKSAVTALWGKVNVDEVGGEALGRLLVVYPWTQRFFESFGDLSTPDAVMGNPKVKAHGKKVLGAFSDGLAHLDNLKGTFATLSELHCDKLHVDPENFRLLGNVLVCVLAHHFGKEFTPPVQAAYQKVVAGVANALAHKYH",
+          "altChanged": "",
+          "leftContext": "MVHLTPE",
+          "rightContext": ""
+        },
+        "context": {
+          "start": 10,
+          "end": 34,
+          "left": "CTGACTCCTGAG",
+          "right": "AGAAGTCTGCCG",
+          "removed": "G",
+          "inserted": "T"
+        },
+        "delta": {
+          "length": -140,
+          "mass": -15172.359999999999,
+          "gravy": 0.11496598639455766,
+          "pI": -1.7391159907475355,
+          "charge": -0.012660648999682
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "结果描述给定 CDS 在标准密码表下的翻译及理论性质，不含剪接、RNA 降解和翻译后修饰。",
+    "首次终止位置为当前阅读框的密码子序号；无终止表示给定片段内未找到，不代表完整产物。",
+    "蛋白差异区采用共同前后缀定位，不进行临床分级或标准 HGVS 蛋白命名。",
+    "理化性质变化大小不能直接判断致病性，实验记录中的观察由使用者自行填写。"
+  ]
+}

@@ -41,6 +41,14 @@ for (const target of targets) {
   await page.goto(url.toString(), { waitUntil: "networkidle" });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.waitForTimeout(850);
+  if (target.name === "screenshot-cftr.png") {
+    const afterCodon = (await page.locator('.allele-card--alt .allele-codon').innerText()).replace(/\s/g, '');
+    const afterResidue = await page.locator('.allele-card--alt .allele-aa').innerText();
+    const deletionPreview = (await page.locator('.custom-preview').innerText()).replace(/\s/g, '');
+    if (afterCodon !== 'ATT' || !afterResidue.includes('Ile') || deletionPreview !== 'CTT—') {
+      throw new Error('F508del UI must show retained Ile507 (ATC to ATT) and the actual CTT deletion.');
+    }
+  }
   await page.screenshot({ path: resolve("docs", target.name), fullPage: target.fullPage });
   console.log(`${target.name} ← ${url}`);
 }

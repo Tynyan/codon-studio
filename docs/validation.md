@@ -1,6 +1,10 @@
 # Scientific validation, version 1.2
 
-Validation date: 2026-12-08. The inputs are the committed CDS and protein snapshots. Original baseline: `8c0f0930439f61f209803a58c9ac38616553985b`; the corrections are local working-tree changes until published.
+Validation date: 2026-12-08. The inputs are the committed CDS and protein snapshots. Original baseline: `8c0f0930439f61f209803a58c9ac38616553985b`; the core corrections and comparative experiments were published in `11b8a40b60ebde9af2fb3cc41287258e8ad099f7` (1.2.0). Subsequent commits document provenance and delivery examples. GitHub Actions runs tests, lint and build before deploying Pages.
+
+## Official input verification
+
+`python scripts/verify-sources.py` compares the committed inputs with versioned NCBI CDS/protein records and the official Kazusa human codon table. The response bodies, exact request URLs, retrieval times, SHA-256 values and comparison results are preserved in [provenance](provenance/README.md). The legacy snapshot date label is explicitly unverified and is not reused as the date of this audit. This source check is separate from the Biopython algorithm comparison below; neither establishes clinical validity or independently proves orthology.
 
 ## Corrections
 
@@ -43,5 +47,7 @@ Reference variants are HbS, HbC, an HBB c.22G>T nonsense example, TP53 R175H/R24
 ## Reproducible reports
 
 The Comparative Experiments view exports one fixed reference and its independent variant cases as JSON, CSV and offline HTML. Its JSON imports validate the sequence SHA-256 and input structure, then recompute results; exported cached calculations are not trusted. Variant Lab also exports the actual single current edit, including custom indels, and can add it to a comparison. Reports preserve input sequences, edits, software version, date, model parameters and interpretation limits. HTML can be printed to PDF in a browser. All export processing is local.
+
+The [practical guide](practical-guide.md) includes HBB and CFTR tasks. `node scripts/generate-examples.mjs` writes importable JSON, offline HTML, CSV and an exact-length/round-trip check to `docs/examples/`. These are explicitly automated examples, not student observations or evidence of learning gains. The [contribution statement](contributions.md) separates baseline functionality, corrections and AI assistance.
 
 Tests replay an exported canonical edit, verify the exact resulting protein, check SHA-256 against a known vector, and ensure HTML and CSV do not interpret imported names as markup or formulas. Comparison tests additionally cover reference isolation, input snapshots, shared protein prefix/suffix boundaries, storage failures, and JSON round trips with tampered cached outputs. Browser verification confirmed observation persistence after refresh, adding a case, linked selection, comparison JSON download/import, and a 390 px mobile layout without page overflow. Small physicochemical changes are not evidence of low pathogenicity, and the seven-sequence HBB tree is a single-gene teaching example without bootstrap support.

@@ -41,6 +41,8 @@
 
 [对比实验使用说明与验证](docs/experiments.md)。变异实验室当前的 +1 框编辑也可直接加入实验；各方案独立应用于同一参考序列，不累积编辑。
 
+[两组实验操作与参考解读](docs/practical-guide.md) · [实现范围与 AI 协作](docs/contributions.md) · [官方数据核验](docs/provenance/README.md)。核心实现对应提交 `11b8a40`，后续提交整理来源证据、示例与交付文档；当前软件版本为 **1.2.0**。
+
 ![Variant lab](docs/screenshot-variants.png)
 
 ## 三步上手
@@ -128,7 +130,7 @@ npm run build
 npm run preview
 ```
 
-要求：**Node.js ≥ 22**（开发时使用 Node 24）。
+要求：**Node.js 22.12+ 或 24+**（开发与CI使用 Node 24）。
 
 ### 测试与质量检查
 
@@ -304,4 +306,4 @@ python scripts/fetch-data.py
 
 按密码子出现次数计算 CAI，蛋白翻译在首次终止处截断，F508del 使用标准 CTT 缺失，并补齐反向阅读框及导入边界校验。新增实验报告视图，支持参考序列、预置变异和变异实验室当前编辑的本地 JSON / CSV / HTML 导出，含输入序列、坐标、参数、版本及 SHA-256。
 
-[查看独立验证方法与结果](docs/validation.md)：Biopython 1.88 对照64个密码子、5条 CDS、21组全局比对与9个变异案例。参考 CAI 使用人类整体 CDS 表，不是高表达参考集，不能直接预测表达量。当前 README 截图来自初始界面，数值与坐标以1.1运行结果为准。
+[查看独立验证方法与结果](docs/validation.md)：Biopython 1.88 对照64个密码子、5条 CDS、21组全局比对与9个变异案例。参考 CAI 使用人类整体 CDS 表，不是高表达参考集，不能直接预测表达量。README 截图已于2026年12月8日从1.2.0运行界面更新；当前数值及坐标以该版本的实际计算为准。

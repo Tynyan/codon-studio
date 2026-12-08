@@ -1,7 +1,8 @@
 {
   "source": "NCBI RefSeq / GenBank protein records via E-utilities",
   "url": "https://www.ncbi.nlm.nih.gov/protein/",
-  "fetched": "2026-10-28",
+  "legacySnapshotDate": "2026-10-28",
+  "legacySnapshotDateStatus": "Unverified historical label; actual independent retrieval times and exact matches are recorded in docs/provenance/verification.json.",
   "gene": "HBB",
   "description": "Seven vertebrate beta-globin orthologs used for the evolution view.",
   "species": [
