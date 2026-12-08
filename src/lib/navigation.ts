@@ -4,6 +4,7 @@ import {
   FlaskConical,
   GitBranch,
   Grid3X3,
+  Layers3,
   ScanLine,
   type LucideIcon,
 } from "lucide-react";
@@ -23,6 +24,7 @@ export const NAV_ITEMS: Array<{
   { id: "variants", index: "04", label: "变异实验室", mobileLabel: "变异", english: "Variant lab", icon: FlaskConical },
   { id: "codons", index: "05", label: "密码子偏好", mobileLabel: "密码子", english: "Codon usage", icon: Grid3X3 },
   { id: "evolution", index: "06", label: "进化与保守性", mobileLabel: "进化", english: "Evolution", icon: GitBranch },
+  { id: "experiments", index: "07", label: "对比实验", mobileLabel: "实验", english: "Experiments", icon: Layers3 },
 ];
 
 export const VIEW_TITLES: Record<ViewId, string> = {
@@ -33,4 +35,5 @@ export const VIEW_TITLES: Record<ViewId, string> = {
   codons: "Codon usage",
   evolution: "Evolution",
   methods: "Methods & data",
+  experiments: "Comparative experiments",
 };

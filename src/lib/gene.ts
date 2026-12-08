@@ -1,13 +1,12 @@
-import { normalizeSequence, proteinFromCds, gcContent, isValidSequence } from "./genetics";
+import { parseSequenceInput, proteinFromCds, gcContent } from "./genetics";
 import type { CustomGeneInput, Gene } from "../types";
 
 export const CUSTOM_GENE_STORAGE_KEY = "codon-studio:custom-genes";
 
 export function createCustomGene(input: CustomGeneInput): Gene {
-  const sequence = normalizeSequence(input.sequence);
-  if (!isValidSequence(sequence)) {
-    throw new Error("Sequence must contain only A, T, G and C bases.");
-  }
+  const parsed = parseSequenceInput(input.sequence);
+  if (parsed.error) throw new Error(parsed.error);
+  const sequence = parsed.sequence;
   const name = input.name.trim() || "Untitled sequence";
   const id = `CUSTOM-${Date.now().toString(36).toUpperCase()}`;
   const protein = proteinFromCds(sequence);

@@ -177,8 +177,24 @@ export function translate(sequence: string, frame = 0): string {
 }
 
 export function proteinFromCds(sequence: string): string {
-  const protein = translate(sequence);
-  return protein.endsWith("*") ? protein.slice(0, -1) : protein;
+  // translate() deliberately shows every triplet for the six-frame track;
+  // a biological protein ends at the FIRST in-frame stop.
+  return translate(sequence).split("*")[0];
+}
+
+export function parseSequenceInput(input: string): { sequence: string; error: string; warnings: string[] } {
+  const records = input.split(/\r?\n/).filter(line => line.trim().startsWith(">"));
+  const sequence = normalizeSequence(input);
+  const warnings: string[] = [];
+  let error = "";
+  if (records.length > 1) error = "请一次导入一条 FASTA 记录；多条序列不能拼接为同一 CDS。";
+  else if (!isValidSequence(sequence)) error = "请输入仅含 A / C / G / T 的单条序列（U 自动转换为 T），暂不支持 N 等模糊碱基。";
+  else if (sequence.length > 20_000) error = "序列长度不能超过 20,000 bp。";
+  if (sequence && !sequence.startsWith("ATG")) warnings.push("未以 ATG 起始；当前从所给序列首位翻译，不据此认定为完整 CDS。");
+  if (sequence.length % 3) warnings.push("末尾不足一个密码子的碱基不参与翻译。");
+  const triplets = translate(sequence);
+  if (triplets.slice(0, -1).includes("*")) warnings.push("存在内部同框终止密码子；蛋白性质仅计算首次终止前的肽段。");
+  return { sequence, error, warnings };
 }
 
 export function getCodon(sequence: string, codonIndex: number): string {
@@ -413,7 +429,7 @@ export function findOrfs(sequence: string, minAa = 1): Orf[] {
           sequence:
             strand === "+"
               ? sequence.slice(forwardStart, forwardEnd)
-              : reverse.slice(start, end),
+              : reverse.slice(offset + start, offset + end),
         });
         break;
       }
@@ -454,7 +470,8 @@ export function codonUsageStats(sequence: string): CodonUsageStats {
     }
   }
 
-  const logWeights: number[] = [];
+  let logWeightSum = 0;
+  let senseCodons = 0;
   for (const [codon, count] of Object.entries(counts)) {
     if (count === 0 || codon === "TAA" || codon === "TAG" || codon === "TGA") continue;
     const aa = CODON_TO_AA[codon];
@@ -462,11 +479,12 @@ export function codonUsageStats(sequence: string): CodonUsageStats {
     const maxFraction = Math.max(...synonymous.map((item) => HUMAN_CODON_USAGE[item]?.fraction ?? 0));
     const fraction = HUMAN_CODON_USAGE[codon]?.fraction ?? 0;
     if (maxFraction > 0 && fraction > 0) {
-      logWeights.push(Math.log(fraction / maxFraction));
+      logWeightSum += count * Math.log(fraction / maxFraction);
+      senseCodons += count;
     }
   }
-  const cai = logWeights.length
-    ? Math.exp(logWeights.reduce((sum, value) => sum + value, 0) / logWeights.length)
+  const cai = senseCodons
+    ? Math.exp(logWeightSum / senseCodons)
     : 0;
 
   const rare = Object.entries(counts)
@@ -536,6 +554,7 @@ export function analyzeMutation(
   alt: string,
   frame = 0,
 ): MutationAnalysis {
+  validateEdit(sequence, { type: "substitution", position, alt });
   const ref = sequence[position - 1] ?? "";
   const relative = position - 1 - frame;
   const codonIndex = Math.max(0, Math.floor(relative / 3));
@@ -584,6 +603,7 @@ export function analyzeMutation(
 }
 
 export function applyEdit(sequence: string, edit: SequenceEdit): string {
+  validateEdit(sequence, edit);
   if (edit.type === "substitution") {
     return mutateSequence(sequence, edit.position, edit.alt);
   }
@@ -593,6 +613,25 @@ export function applyEdit(sequence: string, edit: SequenceEdit): string {
   }
   const start = Math.max(0, edit.position);
   return `${sequence.slice(0, start)}${edit.inserted}${sequence.slice(start)}`;
+}
+
+/** Substitution/deletion: 1-based bases. Insertion: after base p, 0 = before first. */
+export function validateEdit(sequence: string, edit: SequenceEdit): void {
+  if (!isValidSequence(sequence)) throw new Error("Reference must contain A/C/G/T only");
+  const min = edit.type === "insertion" ? 0 : 1;
+  if (!Number.isInteger(edit.position) || edit.position < min || edit.position > sequence.length) {
+    throw new Error("Edit position is outside the reference");
+  }
+  if (edit.type === "substitution" && !/^[ACGT]$/.test(edit.alt)) throw new Error("Substitution requires one A/C/G/T base");
+  if (edit.type === "insertion" && !/^[ACGT]+$/.test(edit.inserted)) throw new Error("Insertion requires A/C/G/T bases");
+  if (edit.type === "deletion") {
+    if (!Number.isInteger(edit.length) || edit.length < 1 || edit.position - 1 + edit.length > sequence.length) {
+      throw new Error("Deletion extends beyond the reference");
+    }
+    if (edit.deleted !== undefined && sequence.slice(edit.position - 1, edit.position - 1 + edit.length) !== edit.deleted) {
+      throw new Error("Deleted bases do not match the reference");
+    }
+  }
 }
 
 export function analyzeEdit(sequence: string, edit: SequenceEdit, frame = 0): MutationAnalysis {
@@ -670,7 +709,7 @@ export function classifyMutation(analysis: MutationAnalysis): string {
     case "frameshift":
       return "移码突变";
     default:
-      return "非编码区";
+      return "未形成完整密码子";
   }
 }
 

@@ -132,7 +132,7 @@ export function MethodsView() {
             </div>
             <div>
               <strong>Molecular weight</strong>
-              <p><code>Σ residue mass − 18.015 × (n − 1)</code>，使用平均残基质量，单位为 Da。</p>
+              <p><code>Σ free amino acid mass − 18.015 × (n − 1)</code>，使用游离氨基酸平均分子质量并扣除肽键脱水，单位为 Da；不计翻译后修饰。</p>
             </div>
             <div>
               <strong>Isoelectric point</strong>
@@ -144,7 +144,7 @@ export function MethodsView() {
             </div>
             <div>
               <strong>CAI</strong>
-              <p><code>exp(mean(ln(w)))</code>，其中 <code>w = f(codon) / max f(synonymous)</code>，参考 Kazusa 人类密码子频率。终止密码子不参与。</p>
+              <p><code>exp(Σ count(c) × ln(w(c)) / Σ count(c))</code>，其中 <code>w = f(codon) / max f(synonymous)</code>，按密码子出现次数加权，终止密码子不参与。参考为 Kazusa 人类整体 CDS 表，结果是基于该参考表的 CAI，不等同于高表达基因参考集的经典 CAI，也不直接预测表达量。</p>
             </div>
             <div>
               <strong>GC3</strong>

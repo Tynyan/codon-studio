@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local course paper and its evidence; keep the public project focused on code.
+课程论文/

@@ -61,7 +61,7 @@ export function Sidebar({
           className={cx("side-nav-item side-nav-item--compact", view === "methods" && "is-active")}
           onClick={onOpenMethod}
         >
-          <span className="nav-index">07</span>
+          <span className="nav-index">08</span>
           <BookOpen size={17} strokeWidth={1.6} />
           <span className="nav-copy">
             <strong>方法与数据</strong>
@@ -104,7 +104,7 @@ export function Sidebar({
 
       <div className="sidebar-foot">
         <span>CODON STUDIO</span>
-        <span>v1.0 · MIT</span>
+        <span>v1.2 · MIT</span>
       </div>
     </aside>
   );
@@ -202,7 +202,7 @@ export function MobileNav({
           className={cx("mobile-tab", view === "methods" && "is-active")}
           onClick={() => onViewChange("methods")}
         >
-          <span>07</span>
+          <span>08</span>
           方法
         </button>
       </div>

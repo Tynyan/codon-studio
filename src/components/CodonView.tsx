@@ -29,7 +29,7 @@ export function CodonView({
         title="The rhythm of"
         accent="synonymous codons."
         description="同一个氨基酸可以由多个密码子编码，但细胞并不会等概率地使用它们。密码子偏好影响翻译速度、mRNA 稳定性，也留下了物种与基因的来源指纹。"
-        tags={["Synonymous codons", "CAI", "GC3", "Translation efficiency"]}
+        tags={["Synonymous codons", "CAI", "GC3", "Human CDS reference"]}
       >
         <div className="mini-stat-grid">
           <div><span>CAI</span><strong>{cai.toFixed(3)}</strong><em>human reference</em></div>
@@ -105,7 +105,7 @@ export function CodonView({
               <div className="cai-scale"><span>0.0 low bias</span><span>1.0 strong bias</span></div>
             </div>
             <p className="panel-copy">
-              CAI 用一组高表达基因的密码子频率作为参考，衡量目标基因是否“偏爱”宿主常用的同义密码子。{caiTone === "strong" ? "这个基因与人类密码子偏好相当契合。" : caiTone === "moderate" ? "存在一定偏好，但不极端。" : "这个基因的密码子使用较为分散，可能受到突变压力或外源序列影响。"}
+              此处按密码子出现次数计算几何平均，参考 Kazusa 人类整体 CDS 频率。数值表示与该参考表的相对匹配程度；参考集并非专门筛选的高表达基因，图中分段仅辅助阅读，不能据此预测表达量或判断变异致病性。
             </p>
             <div className="metric-inline">
               <div><span>GC3</span><strong>{analysis.gc3.toFixed(1)}%</strong></div>

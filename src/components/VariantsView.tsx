@@ -6,6 +6,7 @@ import {
   FlaskConical,
   Info,
   MoveRight,
+  Plus,
   Shuffle,
   Sparkles,
   TriangleAlert,
@@ -18,6 +19,7 @@ import { clamp, formatInt } from "../lib/format";
 import type { DraftMutation } from "./SequenceStage";
 import { Badge, EmptyState, Panel, Segmented, ViewIntro } from "./ui";
 import { cx } from "../lib/cx";
+import { downloadReport } from "../lib/report";
 
 type Tone = "good" | "warn" | "bad" | "neutral";
 type EditMode = SequenceEdit["type"];
@@ -37,6 +39,7 @@ export function VariantsView({
   onSelectVariant,
   onDraftChange,
   onOpenCodon,
+  onCompare,
 }: {
   gene: Gene;
   analysis: GeneAnalysis;
@@ -45,12 +48,14 @@ export function VariantsView({
   onSelectVariant: (id: string | null) => void;
   onDraftChange: (draft: DraftMutation | null) => void;
   onOpenCodon: (codonIndex: number, frame?: number) => void;
+  onCompare: (name: string, edit: SequenceEdit) => void;
 }) {
   const selectedVariant = gene.variants.find((variant) => variant.id === selectedVariantId) ?? null;
   const [customPosition, setCustomPosition] = useState(selectedVariant?.position ?? draft?.position ?? 1);
   const [editMode, setEditMode] = useState<EditMode>(selectedVariant?.edit?.type ?? "substitution");
   const [customEdit, setCustomEdit] = useState<SequenceEdit | null>(null);
   const [inserted, setInserted] = useState("G");
+  const [exportStatus, setExportStatus] = useState("");
 
   const activeResult: VariantResult | null = customEdit
     ? buildEditResult(gene, customEdit)
@@ -119,13 +124,13 @@ export function VariantsView({
   const result = activeResult;
   const analysisResult = result?.analysis ?? null;
   const impacts = analysisResult ? getPropertyImpacts(analysisResult) : [];
-  const changeLabel = selectedVariant?.proteinChange
+  const changeLabel = (!draft && !customEdit ? selectedVariant?.proteinChange : undefined)
     ?? (analysisResult
       ? analysisResult.editType === "substitution"
         ? `p.${AMINO_ACIDS[analysisResult.refAa].three}${analysisResult.codonIndex + 1}${analysisResult.altAa === "*" ? "*" : AMINO_ACIDS[analysisResult.altAa].three}`
         : analysisResult.editType === "deletion"
-          ? `p.${AMINO_ACIDS[analysisResult.refAa].three}${analysisResult.codonIndex + 1}del`
-          : `p.${AMINO_ACIDS[analysisResult.refAa].three}${analysisResult.codonIndex + 1}ins`
+          ? `${analysisResult.deleted?.length === 1 ? `c.${analysisResult.position}del` : `c.${analysisResult.position}_${analysisResult.position + (analysisResult.deleted?.length ?? 1) - 1}del`} · ${result?.label}`
+          : `c.${analysisResult.position} 后插入 · ${result?.label}`
       : "");
 
   return (
@@ -139,7 +144,7 @@ export function VariantsView({
       >
         <div className="mini-stat-grid">
           <div><span>Curated</span><strong>{gene.variants.length}</strong><em>known variants</em></div>
-          <div><span>Hotspot codon</span><strong>{selectedVariant ? Math.floor((selectedVariant.position - 1) / 3) + 1 : "—"}</strong><em>{selectedVariant?.name ?? "choose one"}</em></div>
+          <div><span>Edit start codon</span><strong>{selectedVariant ? Math.floor((selectedVariant.position - 1) / 3) + 1 : "—"}</strong><em>{selectedVariant?.name ?? "choose one"}</em></div>
           <div><span>Protein</span><strong>{formatInt(analysis.proteinLength)}</strong><em>amino acids</em></div>
           <div><span>Simulation</span><strong>Live</strong><em>client-side</em></div>
         </div>
@@ -311,6 +316,7 @@ export function VariantsView({
                         "indel-chip",
                         customEdit?.type === "deletion" && customEdit.position === safePosition && customEdit.length === length && "is-active",
                       )}
+                      disabled={safePosition - 1 + length > gene.sequence.length}
                       onClick={() => chooseEdit({ type: "deletion", position: safePosition, length })}
                     >
                       {length} bp
@@ -322,6 +328,7 @@ export function VariantsView({
               {editMode === "insertion" && (
                 <div className="indel-control indel-control--insert">
                   <span className="alt-row-label">INSERT</span>
+                  <span className="preview-note">在所选碱基之后插入</span>
                   <input
                     type="text"
                     value={inserted}
@@ -374,6 +381,19 @@ export function VariantsView({
                 </div>
               </div>
 
+              <div className="report-actions">
+                <button type="button" className="primary-button" disabled={analysisResult.frame !== 0} title={analysisResult.frame !== 0 ? "对比实验统一使用 CDS +1 阅读框" : "将当前实际编辑加入同一参考序列的对比实验"} onClick={() => {
+                  const edit: SequenceEdit = customEdit ?? (draft ? {type:"substitution",position:draft.position,alt:draft.alt} : selectedVariant?.edit ?? {type:"substitution",position:analysisResult.position,alt:analysisResult.alt});
+                  onCompare(selectedVariant && !customEdit && !draft ? selectedVariant.name : changeLabel, edit);
+                }}><Plus size={14}/>加入对比实验</button>
+                {(["json", "html", "csv"] as const).map(format => <button key={format} type="button" className="ghost-button" onClick={async () => {
+                  const edit: SequenceEdit = customEdit ?? (draft ? {type:"substitution",position:draft.position,alt:draft.alt} : selectedVariant?.edit ?? {type:"substitution",position:analysisResult.position,alt:analysisResult.alt});
+                  try { await downloadReport(gene, edit, analysisResult.frame, changeLabel, format); setExportStatus(`${format.toUpperCase()} 报告已生成`); }
+                  catch { setExportStatus("报告生成失败，请通过 HTTPS 或 localhost 访问"); }
+                }}>导出 {format.toUpperCase()}</button>)}
+                <span role="status">{exportStatus}</span>
+              </div>
+
               {analysisResult.editType !== "substitution" && (
                 <div className="edit-summary">
                   <Badge tone={analysisResult.kind === "frameshift" ? "coral" : "amber"}>
@@ -387,6 +407,8 @@ export function VariantsView({
                   <em>{analysisResult.refProteinLength} → {analysisResult.altProteinLength} aa</em>
                 </div>
               )}
+
+              {selectedVariant?.id === "F508del" && !draft && !customEdit && <p className="preview-note">标准编辑为 c.1521_1523delCTT，跨越 Ile507 与 Phe508 两个密码子。Ile507 的 ATC 变为 ATT（仍为 Ile），Phe508 缺失；因此下方起始密码子的同义变化与 p.Phe508del 同时成立。</p>}
 
               <div className="allele-stage">
                 <div className="allele-card allele-card--ref">
@@ -514,6 +536,7 @@ export function VariantsView({
     </div>
   );
 }
+
 
 function VariantMap({
   gene,

@@ -1,4 +1,4 @@
-export type ViewId = "workbench" | "frames" | "protein" | "variants" | "codons" | "evolution" | "methods";
+export type ViewId = "workbench" | "frames" | "protein" | "variants" | "codons" | "evolution" | "methods" | "experiments";
 
 export type SequenceEdit =
   | { type: "substitution"; position: number; alt: string }

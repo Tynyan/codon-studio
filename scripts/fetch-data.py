@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import re
 import urllib.request
+from datetime import date
 from pathlib import Path
 
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
@@ -141,7 +142,7 @@ def build_ortholog_payload() -> dict:
     return {
         "source": "NCBI RefSeq / GenBank protein records via E-utilities",
         "url": "https://www.ncbi.nlm.nih.gov/protein/",
-        "fetched": "2026-10-28",
+        "fetched": date.today().isoformat(),
         "gene": "HBB",
         "description": "Seven vertebrate beta-globin orthologs used for the evolution view.",
         "species": records,
@@ -222,7 +223,7 @@ def main() -> None:
     payload = {
         "source": "NCBI RefSeq / GenBank via E-utilities",
         "url": "https://www.ncbi.nlm.nih.gov/",
-        "fetched": "2026-10-28",
+        "fetched": date.today().isoformat(),
         "sequences": sequences,
     }
 

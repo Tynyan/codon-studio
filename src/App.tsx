@@ -4,7 +4,7 @@ import { DEFAULT_GENE_ID, GENES, GENE_BY_ID } from "./data/catalog";
 import { analyzeGene } from "./lib/analysis";
 import { clamp, copyText } from "./lib/format";
 import { createCustomGene, loadCustomGenes, saveCustomGenes } from "./lib/gene";
-import type { CustomGeneInput, Gene, ViewId } from "./types";
+import type { CustomGeneInput, Gene, SequenceEdit, ViewId } from "./types";
 import { useToast } from "./hooks/useToast";
 import { MobileNav, Sidebar, Topbar } from "./components/Shell";
 import { VIEW_TITLES } from "./lib/navigation";
@@ -17,10 +17,13 @@ import { VariantsView } from "./components/VariantsView";
 import { CodonView } from "./components/CodonView";
 import { EvolutionView } from "./components/EvolutionView";
 import { MethodsView } from "./components/MethodsView";
+import { ExperimentsView } from "./components/ExperimentsView";
+import { useExperiments } from "./hooks/useExperiments";
+import { proteinFromCds } from "./lib/genetics";
 import type { DraftMutation } from "./components/SequenceStage";
 import { cx } from "./lib/cx";
 
-const VIEWS: ViewId[] = ["workbench", "frames", "protein", "variants", "codons", "evolution", "methods"];
+const VIEWS: ViewId[] = ["workbench", "frames", "protein", "variants", "codons", "evolution", "methods", "experiments"];
 
 function isView(value: string | null): value is ViewId {
   return value !== null && VIEWS.includes(value as ViewId);
@@ -29,7 +32,8 @@ function isView(value: string | null): value is ViewId {
 function readInitialState() {
   const params = new URLSearchParams(window.location.search);
   const requestedGene = params.get("gene");
-  const view = isView(params.get("view")) ? (params.get("view") as ViewId) : "workbench";
+  const requestedView = params.get("view") === "report" ? "experiments" : params.get("view");
+  const view = isView(requestedView) ? requestedView : "workbench";
   const available = [...GENES, ...loadCustomGenes()];
   const selectedGene = view === "evolution"
     ? GENE_BY_ID.HBB
@@ -73,24 +77,41 @@ function App() {
 
   const gene = genes.find((item) => item.id === geneId) ?? GENE_BY_ID[DEFAULT_GENE_ID];
   const analysis = useMemo(() => analyzeGene(gene), [gene]);
+  const experiments = useExperiments(gene);
+  const experimentReference = experiments.active.reference;
+  const experimentGene: Gene = genes.find(item => item.id === experimentReference.id && item.sequence === experimentReference.sequence)
+    ?? { ...gene, ...experimentReference, id: `EXPERIMENT-${experiments.active.id}`, protein: proteinFromCds(experimentReference.sequence),
+      variants: [], domains: [], isCustom: true, locus: experimentReference.region,
+      proteinName: 'Saved experiment reference', description: '这条参考序列来自已保存实验的快照。分析使用该快照及标准遗传密码；来源记录保留在实验中。',
+      headline: 'Revisit the reference.', fact: `${experimentReference.sequence.length} bp · 实验参考快照`, tags: ['Experiment reference', 'Local snapshot'] };
+  const viewGene = view === "experiments" ? experimentGene : gene;
 
   useEffect(() => {
     const params = new URLSearchParams();
-    params.set("gene", geneId);
+    params.set("gene", viewGene.id);
     if (view !== "workbench") params.set("view", view);
     if (frame > 0) params.set("frame", String(frame + 1));
     if (selectedCodon > 0) params.set("codon", String(selectedCodon + 1));
     if (view === "variants" && selectedVariantId) params.set("variant", selectedVariantId);
     const next = `${window.location.pathname}?${params.toString()}`;
     window.history.replaceState(null, "", next);
-  }, [frame, geneId, selectedCodon, selectedVariantId, view]);
+  }, [frame, viewGene.id, selectedCodon, selectedVariantId, view]);
 
   useEffect(() => {
-    document.title = `${gene.displayName} · Codon Studio`;
-  }, [gene.displayName]);
+    document.title = `${viewGene.displayName} · Codon Studio`;
+  }, [viewGene.displayName]);
 
   const goToView = (nextView: ViewId) => {
-    if (nextView === "evolution" && gene.id !== "HBB") {
+    if (view === "experiments" && nextView !== "experiments") {
+      if (!genes.some(item => item.id === experimentGene.id)) {
+        const next = [...customGenes, experimentGene];
+        setCustomGenes(next); saveCustomGenes(next);
+      }
+      setGeneId(experimentGene.id);
+      setFrame(0); setSelectedCodon(0); setSelectedBase(1); setSelectedResidue(1); setDraft(null);
+      setSelectedVariantId(experimentGene.variants[0]?.id ?? null);
+    }
+    if (nextView === "evolution" && viewGene.id !== "HBB") {
       const hbb = GENE_BY_ID.HBB;
       setGeneId(hbb.id);
       setFrame(0);
@@ -103,7 +124,7 @@ function App() {
     setView(nextView);
     if (nextView === "variants") {
       if (draft) setSelectedVariantId(null);
-      else if (!selectedVariantId) setSelectedVariantId(gene.variants[0]?.id ?? null);
+      else if (!selectedVariantId) setSelectedVariantId(viewGene.variants[0]?.id ?? null);
     }
   };
 
@@ -176,7 +197,7 @@ function App() {
   const share = async () => {
     const copied = await copyText(window.location.href);
     showToast(copied ? "分享链接已复制" : "无法访问剪贴板", {
-      detail: copied ? "链接包含当前基因、视图与密码子位置。" : "可以直接复制地址栏中的 URL。",
+      detail: copied ? view === "experiments" ? "链接只定位基因和页面；完整实验请导出 JSON。" : "链接包含当前基因、视图与密码子位置。" : "可以直接复制地址栏中的 URL。",
       tone: copied ? "success" : "warning",
     });
   };
@@ -206,6 +227,11 @@ function App() {
     showToast("本地序列已删除", { tone: "default" });
   };
 
+  const compareVariant = (name: string, edit: SequenceEdit) => {
+    try { experiments.capture(gene, name, edit); setView("experiments"); }
+    catch (e) { showToast(e instanceof Error ? e.message : "方案未能加入实验", { tone: "warning" }); }
+  };
+
   return (
     <div className="app-shell">
       <div className="ambient" aria-hidden="true">
@@ -215,7 +241,7 @@ function App() {
       </div>
 
       <Sidebar
-        gene={gene}
+        gene={viewGene}
         view={view}
         onViewChange={goToView}
         onOpenLibrary={() => setLibraryOpen(true)}
@@ -224,7 +250,7 @@ function App() {
 
       <div className="app-main">
         <MobileNav
-          gene={gene}
+          gene={viewGene}
           view={view}
           onViewChange={goToView}
           onOpenLibrary={() => setLibraryOpen(true)}
@@ -232,7 +258,7 @@ function App() {
           onShare={share}
         />
         <Topbar
-          gene={gene}
+          gene={viewGene}
           view={view}
           onOpenLibrary={() => setLibraryOpen(true)}
           onOpenImport={() => setImportOpen(true)}
@@ -277,16 +303,18 @@ function App() {
                 onSelectVariant={setSelectedVariantId}
                 onDraftChange={setDraft}
                 onOpenCodon={openCodon}
+                onCompare={compareVariant}
               />
             )}
             {view === "codons" && <CodonView gene={gene} analysis={analysis} />}
             {view === "evolution" && <EvolutionView />}
             {view === "methods" && <MethodsView />}
+            {view === "experiments" && <ExperimentsView workspace={experiments} />}
           </div>
 
           <footer className="app-footer">
             <span><i className="footer-dot" /> CODON STUDIO · {VIEW_TITLES[view]}</span>
-            <span>{gene.organism} · {gene.accession}</span>
+            <span>{viewGene.organism} · {viewGene.accession}</span>
             <span>All analysis runs locally · MIT</span>
           </footer>
         </main>

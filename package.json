@@ -1,7 +1,7 @@
 {
   "name": "codon-studio",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "An interactive, open-source workbench for the central dogma — real genes, six reading frames, protein chemistry and variant simulation.",
   "type": "module",
   "scripts": {

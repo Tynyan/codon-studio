@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, Dna, LockKeyhole, Upload } from "lucide-react";
-import { gcContent, normalizeSequence, proteinFromCds, proteinStats } from "../lib/genetics";
+import { gcContent, parseSequenceInput, proteinFromCds, proteinStats } from "../lib/genetics";
 import { formatInt } from "../lib/format";
 import type { CustomGeneInput } from "../types";
 import { Modal } from "./Modal";
@@ -22,7 +22,8 @@ export function ImportDialog({
   const [touched, setTouched] = useState(false);
 
   const parsed = useMemo(() => {
-    const normalized = normalizeSequence(sequence);
+    const validation = parseSequenceInput(sequence);
+    const normalized = validation.sequence;
     const header = sequence
       .split(/\r?\n/)
       .find((line) => line.trim().startsWith(">"))
@@ -42,6 +43,7 @@ export function ImportDialog({
       error = `序列包含不支持的字符：${unique}。请只使用 A / T / G / C（U 会自动转换为 T）。`;
     }
     if (tooLong) error = `序列过长（${formatInt(normalized.length)} bp），请控制在 ${formatInt(MAX_BP)} bp 以内。`;
+    if (normalized && validation.error) error = validation.error;
     return {
       normalized,
       header,
@@ -50,6 +52,7 @@ export function ImportDialog({
       gc: validBases ? gcContent(normalized) : 0,
       error,
       partial: validBases && normalized.length % 3 !== 0,
+      warnings: validation.warnings,
     };
   }, [sequence, touched]);
 
@@ -144,11 +147,13 @@ export function ImportDialog({
             {parsed.error ? (
               <Badge tone="coral"><AlertTriangle size={12} /> {parsed.error}</Badge>
             ) : parsed.normalized ? (
-              <Badge tone="lime"><CheckCircle2 size={12} /> {parsed.partial ? "末尾密码子不完整，将按部分翻译" : "可翻译的完整 CDS"}</Badge>
+              <Badge tone="lime"><CheckCircle2 size={12} /> {parsed.partial ? "部分密码子序列" : "单条序列，按所选读框翻译"}</Badge>
             ) : (
               <Badge tone="muted">等待输入序列</Badge>
             )}
           </div>
+
+          {parsed.warnings.map(warning => <p className="preview-note" key={warning}>{warning}</p>)}
 
           {parsed.normalized && (
             <div className="preview-sequence" aria-label="Sequence preview">

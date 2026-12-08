@@ -96,7 +96,8 @@ export function SequenceStage({
   };
 
   const randomMutation = () => {
-    const position = frame + safeCodon * 3 + Math.floor(Math.random() * 3) + 1;
+    const first = frame + safeCodon * 3;
+    const position = first + Math.floor(Math.random() * Math.min(3, gene.sequence.length - first)) + 1;
     const ref = gene.sequence[position - 1];
     const choices = (["A", "T", "G", "C"] as const).filter((base) => base !== ref);
     const alt = choices[Math.floor(Math.random() * choices.length)];
@@ -192,10 +193,11 @@ export function SequenceStage({
                             onSelectCodon(index);
                             onSelectBase(position);
                           }}
+                          disabled={position > gene.sequence.length}
                           aria-label={`Base ${position}, ${BASE_META[original].name}${changed ? `, simulated mutation to ${draft.alt}` : ""}`}
                           title={`c.${position} · ${original}${changed ? ` → ${draft.alt}` : ""}`}
                         >
-                          <span>{base}</span>
+                          <span>{position > gene.sequence.length ? "—" : base}</span>
                           {changed && <i className="base-change-mark" />}
                         </button>
                       );
@@ -303,7 +305,7 @@ function CodonInspector({
       ? analyzeMutation(gene.sequence, draft.position, draft.alt, frame)
       : null;
   const curated = frame === 0
-    ? gene.variants.filter((variant) => Math.floor((variant.position - 1) / 3) === codonIndex)
+    ? gene.variants.filter((variant) => (!variant.edit || variant.edit.type === "substitution") && Math.floor((variant.position - 1) / 3) === codonIndex)
     : [];
 
   const setAlt = (position: number, alt: string) => {
@@ -356,7 +358,7 @@ function CodonInspector({
       </div>
 
       <div className="mutation-options">
-        {[0, 1, 2].map((offset) => {
+        {[0, 1, 2].filter(offset => positions[offset] <= gene.sequence.length).map((offset) => {
           const position = positions[offset];
           const ref = gene.sequence[position - 1] ?? "A";
           return (

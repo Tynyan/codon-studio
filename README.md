@@ -29,8 +29,17 @@
 - 在 **Variant Lab** 中编辑替换、缺失、插入，区分 in-frame 与 frameshift，并分析真实的 **CFTR F508del**；
 - 查看密码子使用偏性、GC3、CAI、稀有密码子与氨基酸组成；
 - 导入自己的 FASTA，在浏览器本地完成全部分析。
+- 在 **对比实验** 中围绕同一参考建立多个独立方案，联动比较 DNA 编辑、蛋白差异与首终止位置，保存观察并导出可恢复的实验记录。
 
 所有计算都在客户端完成，**序列不会上传到服务器**。
+
+### 1.2 对比实验
+
+从两个可修改的示范开始：**HBB：一个碱基，三种结局**，以及 **CFTR：少一个，还是少三个？** 点击方案卡片、肽链或表格，联动检查局部 DNA 与蛋白差异。记录问题和观察后，实验会保存在当前浏览器；JSON 可独立备份、再次导入并重新计算，HTML 可离线阅读和打印，CSV 用于汇总。
+
+![对比实验](docs/screenshot-experiments.jpg)
+
+[对比实验使用说明与验证](docs/experiments.md)。变异实验室当前的 +1 框编辑也可直接加入实验；各方案独立应用于同一参考序列，不累积编辑。
 
 ![Variant lab](docs/screenshot-variants.png)
 
@@ -55,7 +64,7 @@
 | 序列比较 | BLOSUM62 全局比对、中心星多序列比对、保守性轨迹 |
 | 系统发育 | p-distance + Neighbor-Joining，斑马鱼外群定根 |
 | 变异注释 | 同义 / 错义 / 无义 / 终止丢失；替换 / 缺失 / 插入 |
-| 软件工程 | TypeScript strict、纯函数算法层、29 个单元测试、零 lint warning、响应式与可访问性 |
+| 软件工程 | TypeScript strict、纯函数算法层、57 个单元测试、零 lint warning、响应式与可访问性 |
 
 ### 五个真实基因 + 七个 HBB 同源蛋白
 
@@ -124,7 +133,7 @@ npm run preview
 ### 测试与质量检查
 
 ```bash
-npm test        # 29 个算法单元测试
+npm test        # 57 个算法单元测试
 npm run lint    # Oxlint，0 warning
 npm run build   # TypeScript strict + Vite production build
 ```
@@ -191,14 +200,14 @@ npm run build   # TypeScript strict + Vite production build
 
 ### 蛋白质性质
 
-- **分子量**：`Σ residue mass − 18.015 × (n − 1)`，使用平均残基质量。
+- **分子量**：`Σ residue mass − 18.015 × (n − 1)`，使用游离氨基酸平均质量。
 - **理论 pI**：Henderson–Hasselbalch 净电荷公式 + pH 0–14 二分搜索。
 - **GRAVY**：Kyte–Doolittle 疏水性标度的全蛋白平均；曲线使用 9 aa 滑动窗口。
 - **组成**：20 种标准氨基酸计数，终止密码子不计入长度。
 
 ### 密码子偏好
 
-- **CAI**：`exp(mean(ln(w)))`，其中 `w = f(codon) / max f(synonymous codons)`。
+- **CAI**：`exp(Σ count(c) × ln(w(c)) / Σ count(c))`，其中 `w = f(codon) / max f(synonymous codons)`。
 - 参考集为 Kazusa 人类密码子使用表（93,487 CDS / 40,662,582 codons）。
 - **GC3**：编码序列第三位碱基的 GC 比例。
 - **稀有密码子**：人类使用比例 `< 0.15` 的密码子（仅用于可视化，不是硬性生物学阈值）。
@@ -220,7 +229,7 @@ type SequenceEdit =
   - 否则 → **frameshift**
 - 同时计算蛋白长度、质量、pI、GRAVY 与净电荷的变化。
 
-CFTR F508del 采用 `c.1521_1523delCTT` 的 HGVS 记录（界面以 codon 508 的 `TTT` 作为展示锚点），结果是 p.Phe508del：读框不变，但蛋白从 1480 aa 变为 1479 aa。
+CFTR F508del 实际执行标准 `c.1521_1523delCTT` 编辑：CTT 缺失跨越两个密码子，Ile507 的 ATC 变为 ATT（仍为 Ile），Phe508 缺失，后续读框保持；蛋白从 1480 aa 变为 1479 aa。
 
 ## 数据来源
 
@@ -278,7 +287,7 @@ python scripts/fetch-data.py
 
 - [ ] 使用 MAFFT / MUSCLE 或 profile HMM 替换中心星近似
 - [ ] 增加更多物种与线粒体基因，比较基因树和物种树
-- [ ] 导出 PDF / PNG 实验报告
+- [x] 导出 JSON / CSV / HTML 实验报告（HTML 可由浏览器打印为 PDF）
 - [ ] 更多物种的密码子使用参考表
 - [ ] 蛋白质结构域 3D 视图
 
@@ -289,3 +298,10 @@ python scripts/fetch-data.py
 ---
 
 如果这个项目对你有帮助，欢迎 star、fork，或者用它作为生物信息学入门的教学样例。
+
+
+## 1.1 科学计算与可复现报告
+
+按密码子出现次数计算 CAI，蛋白翻译在首次终止处截断，F508del 使用标准 CTT 缺失，并补齐反向阅读框及导入边界校验。新增实验报告视图，支持参考序列、预置变异和变异实验室当前编辑的本地 JSON / CSV / HTML 导出，含输入序列、坐标、参数、版本及 SHA-256。
+
+[查看独立验证方法与结果](docs/validation.md)：Biopython 1.88 对照64个密码子、5条 CDS、21组全局比对与9个变异案例。参考 CAI 使用人类整体 CDS 表，不是高表达参考集，不能直接预测表达量。当前 README 截图来自初始界面，数值与坐标以1.1运行结果为准。
